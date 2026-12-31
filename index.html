@@ -122,6 +122,7 @@
                 <div class="form-group"><label>Qarz oluvchining F.I.Sh.:</label><input id="borrower" placeholder="Karimov Sardor Karimovich"></div>
                 <div class="form-group"><label>Qarz summasi:</label><input id="amount" placeholder="Masalan: 5 000 000 so‘m"></div>
                 <div class="form-group"><label>Qaytarish muddati:</label><input id="dueDate" type="date"></div>
+                <div class="form-group"><label>Foiz sharti:</label><input id="interest" value="Qarz foizsiz beriladi"></div>
             `;
         } else if (type === 'ijara') {
             container.innerHTML = `
@@ -153,7 +154,7 @@
             const amount = document.getElementById('amount').value || '___________';
             const dueDate = document.getElementById('dueDate').value.split('-').reverse().join('.') || '____________';
 
-            text = `QARZ SHARTNOMASI\n\n${city}                                                                 "${today}"\n\nBiz, quyida imzo chekuvchilar: bir tomondan fuqaro ${lender} (keyingi o‘rinlarda "Qarz beruvchi") va ikkinchi tomondan fuqaro ${borrower} (keyingi o‘rinlarda "Qarz oluvchi") ushbu shartnomani quyidagilar haqida tuzdik:\n\n1. Qarz beruvchi Qarz oluvchiga ${amount} miqdorida pul mablag‘ini qarz sifatida beradi, Qarz oluvchi esa ushbu summani olganligini tasdiqlaydi.\n2. Qarz oluvchi olingan ${amount} miqdoridagi pul mablag‘ini ${dueDate} sanasigacha to‘liq va o‘z vaqtida qaytarish majburiyatini oladi.\n3. Ushbu shartnoma O‘zbekiston Respublikasi Fuqarolik kodeksining 732-moddasi va boshqa tegishli normalariga muvofiq ikki nusxada tuzildi.\n\nQarz beruvchi: ${lender}  _______________ (imzo)\n\nQarz oluvchi: ${borrower}  _______________ (imzo)`;
+            text = `QARZ SHARTNOMASI\n\n${city}                                                                 "${today}"\n\nBiz, quyida imzo chekuvchilar: bir tomondan fuqaro ${lender} (keyingi o‘rinlarda "Qarz beruvchi") va ikkinchi tomondan fuqaro ${borrower} (keyingi o‘rinlarda "Qarz oluvchi") ushbu shartnomani quyidagilar haqida tuzdik:\n\n1. Qarz beruvchi Qarz oluvchiga ${amount} miqdorida pul mablag‘ini qarz sifatida beradi, Qarz oluvchi esa ushbu summani olganligini tasdiqlaydi.\n2. Qarz oluvchi olingan ${amount} miqdoridagi pul mablag‘ini ${dueDate} sanasigacha to‘liq va o‘z vaqtida qaytarish majburiyatini oladi.\n3. Foiz sharti: ${document.getElementById('interest').value || '________________'}.\n4. Ushbu shartnoma O‘zbekiston Respublikasi Fuqarolik kodeksining 732-moddasi va boshqa tegishli normalariga muvofiq ikki nusxada tuzildi.\n\nQarz beruvchi: ${lender}  _______________ (imzo)\n\nQarz oluvchi: ${borrower}  _______________ (imzo)`;
         } else if (type === 'ijara') {
             const city = document.getElementById('city').value || '________';
             const landlord = document.getElementById('landlord').value || '________________________';
@@ -184,68 +185,7 @@
 
     function downloadWord() {
         const text = escapeHtml(document.getElementById('docResult').textContent);
-        const html = '<html><head><meta charset="utf-8"></head><body><div style="white-space:pre-wrap;font-family:Times New Roman;font-size:14pt">' + text.replace(/\n/g, '<br>') + '</div>
-<script>
-(function () {
-  const N = 'Notarial tasdiqlash yoki davlat ro‘yxatidan o‘tkazish talab qilinishi mumkin, oldindan tekshiring.';
-  // [nom, 1-taraf, 2-taraf, maydonlar, bandlar, eslatma]
-  const T = {
-    oldisotdi: ['Oldi-sotdi shartnomasi', 'Sotuvchi', 'Xaridor', ['Tovar nomi va tavsifi', 'Narxi', 'Topshirish muddati'],
-      ['Sotuvchi quyidagi tovarni Xaridorga mulk qilib topshiradi: {0}.', 'Tovar narxi {1}. Xaridor uni to‘liq to‘lash majburiyatini oladi.', 'Tovar {2} muddatida dalolatnoma bilan topshiriladi.', 'Sotuvchi tovar uchinchi shaxs huquqlaridan xoli ekanini kafolatlaydi.'], 'Ko‘chmas mulk va transport vositasi uchun: ' + N],
-    hadya: ['Hadya shartnomasi', 'Hadya qiluvchi', 'Hadya oluvchi', ['Hadya qilinayotgan mol-mulk', 'Topshirish muddati'],
-      ['Hadya qiluvchi quyidagi mol-mulkni bepul mulk qilib beradi: {0}.', 'Mol-mulk {1} muddatida topshiriladi.', 'Hadya oluvchi hadyani qabul qiladi.'], N],
-    ayirboshlash: ['Ayirboshlash shartnomasi', 'Birinchi taraf', 'Ikkinchi taraf', ['1-taraf beradigan mulk', '2-taraf beradigan mulk', 'Qo‘shimcha to‘lov (bo‘lmasa “yo‘q”)', 'Almashish muddati'],
-      ['Birinchi taraf beradi: {0}.', 'Ikkinchi taraf beradi: {1}.', 'Qo‘shimcha to‘lov: {2}.', 'Mulklar {3} muddatida almashiladi.'], N],
-    pudrat: ['Pudrat shartnomasi', 'Buyurtmachi', 'Pudratchi', ['Ish turi va hajmi', 'Ish haqi', 'Tugatish muddati'],
-      ['Pudratchi quyidagi ishni bajaradi: {0}.', 'Ish haqi {1}, ish qabul qilingach to‘lanadi.', 'Ish {2} muddatigacha topshiriladi.', 'Aniqlangan kamchiliklarni Pudratchi o‘z hisobidan bartaraf etadi.'], ''],
-    xizmat: ['Xizmat ko‘rsatish shartnomasi', 'Buyurtmachi', 'Ijrochi', ['Xizmat turi', 'Xizmat haqi', 'Xizmat muddati'],
-      ['Ijrochi quyidagi xizmatni ko‘rsatadi: {0}.', 'Xizmat haqi {1}.', 'Xizmat muddati: {2}.', 'Xizmat tugagach, taraflar dalolatnoma imzolaydi.'], ''],
-    yetkazish: ['Yetkazib berish shartnomasi', 'Yetkazib beruvchi', 'Sotib oluvchi', ['Tovar nomi va miqdori', 'Umumiy summa', 'Yetkazish manzili', 'Yetkazish muddati'],
-      ['Yetkazib beruvchi quyidagi tovarni yetkazadi: {0}.', 'Umumiy summa: {1}.', 'Yetkazish manzili: {2}.', 'Yetkazish muddati: {3}. Tovar soni va sifati qabul paytida tekshiriladi.'], ''],
-    molijara: ['Mol-mulk / transport ijarasi', 'Ijaraga beruvchi', 'Ijaraga oluvchi', ['Mol-mulk tavsifi', 'Ijara haqi va to‘lov tartibi', 'Ijara muddati'],
-      ['Ijaraga beruvchi vaqtincha foydalanishga beradi: {0}.', 'Ijara haqi: {1}.', 'Muddat: {2}.', 'Ijaraga oluvchi mulkni asraydi va olgan holatida (tabiiy eskirishni hisobga olib) qaytaradi.'], 'Transport va binolar uchun: ' + N],
-    ssuda: ['Tekin foydalanish shartnomasi', 'Mulk beruvchi', 'Foydalanuvchi', ['Mol-mulk tavsifi', 'Foydalanish muddati'],
-      ['Mulk beruvchi bepul vaqtincha foydalanishga beradi: {0}.', 'Muddat: {1}.', 'Foydalanuvchi mulkni saqlash xarajatlarini ko‘taradi va uni qaytaradi.'], ''],
-    saqlash: ['Omonat saqlash shartnomasi', 'Yuk topshiruvchi', 'Saqlovchi', ['Saqlanadigan mol-mulk', 'Saqlash haqi', 'Saqlash muddati'],
-      ['Saqlovchi quyidagi mulkni saqlashga qabul qiladi: {0}.', 'Saqlash haqi: {1}.', 'Muddat: {2}.', 'Saqlovchi mulkni but holda qaytaradi.'], ''],
-    nda: ['Maxfiylik shartnomasi (NDA)', 'Ma’lumot beruvchi', 'Ma’lumot oluvchi', ['Maxfiy ma’lumot tavsifi', 'Maxfiylik muddati'],
-      ['Maxfiy ma’lumot: {0}.', 'Ma’lumot oluvchi uni yozma rozilikisiz oshkor qilmaydi va boshqa maqsadda ishlatmaydi.', 'Majburiyat muddati: {1}.'], '']
-  };
-  const sel = document.getElementById('docType');
-  Object.keys(T).forEach(k => sel.add(new Option(T[k][0], k), sel.querySelector('[value="ariza"]')));
-  const oldRender = window.renderFields, oldGenerate = window.generateDoc;
-  const val = id => document.getElementById(id).value.trim() || '________________';
-  const field = (id, label) => '<div class="form-group"><label>' + label + ':</label><input id="' + id + '"></div>';
-  window.renderFields = function () {
-    const t = T[sel.value];
-    if (!t) return oldRender();
-    document.getElementById('resultCard').classList.add('hidden');
-    document.getElementById('dynamicFields').innerHTML =
-      field('city', 'Shahar / Tuman') + field('a', t[1] + ' (F.I.Sh. yoki tashkilot)') + field('b', t[2] + ' (F.I.Sh. yoki tashkilot)') +
-      t[3].map((l, i) => field('f' + i, l)).join('') +
-      (t[5] ? '<p style="font-size:12px;color:#b45309;margin-bottom:12px">⚠️ ' + t[5] + '</p>' : '');
-  };
-  window.generateDoc = function () {
-    const t = T[sel.value];
-    if (!t) return oldGenerate();
-    const a = val('a'), b = val('b');
-    const clauses = t[4].map(c => c.replace(/\{(\d)\}/g, (m, i) => val('f' + i))).concat([
-      'Majburiyatlarni bajarmagan taraf O‘zbekiston Respublikasi qonunchiligiga muvofiq javob beradi.',
-      'Yengib bo‘lmas kuch (fors-major) holatida taraflar bir-birini darhol xabardor qiladi.',
-      'Nizolar muzokara orqali, kelishilmasa sud tartibida hal etiladi.',
-      'Shartnoma imzolangan kundan kuchga kiradi va teng kuchli ikki nusxada tuziladi.']);
-    const sign = (role, name) => role + ': ' + name + '\nPasport/STIR: ______________\nManzil: ______________\nImzo: ______________';
-    document.getElementById('docResult').textContent =
-      t[0].toUpperCase() + '\n\n' + val('city') + '        ' + new Date().toLocaleDateString('ru-RU') + '\n\n' +
-      a + ' (“' + t[1] + '”) va ' + b + ' (“' + t[2] + '”) quyidagilar haqida kelishdilar:\n\n' +
-      clauses.map((c, i) => (i + 1) + '. ' + c).join('\n') + '\n\n' + sign(t[1], a) + '\n\n' + sign(t[2], b);
-    const card = document.getElementById('resultCard');
-    card.classList.remove('hidden');
-    card.scrollIntoView({ behavior: 'smooth' });
-  };
-})();
-</script>
-</body></html>';
+        const html = '<html><head><meta charset="utf-8"></head><body><div style="white-space:pre-wrap;font-family:Times New Roman;font-size:14pt">' + text.replace(/\n/g, '<br>') + '</div></body></html>';
         const a = document.createElement('a');
         a.href = URL.createObjectURL(new Blob(['\ufeff', html], { type: 'application/msword' }));
         a.download = 'HuquqAI-' + document.getElementById('docType').value + '.doc';
@@ -291,6 +231,67 @@
     }
 
     renderFields();
+</script>
+
+<script>
+(function () {
+  const N = 'Notarial tasdiqlash yoki davlat ro‘yxatidan o‘tkazish talab qilinishi mumkin, oldindan tekshiring.';
+  // [nom, 1-taraf, 2-taraf, maydonlar, bandlar, eslatma]
+  const T = {
+    oldisotdi: ['Oldi-sotdi shartnomasi', 'Sotuvchi', 'Xaridor', ['Tovar nomi va tavsifi', 'Narxi', 'Topshirish muddati'],
+      ['Sotuvchi quyidagi tovarni Xaridorga mulk qilib topshiradi: {0}.', 'Tovar narxi {1}. Xaridor uni to‘liq to‘lash majburiyatini oladi.', 'Tovar {2} muddatida dalolatnoma bilan topshiriladi.', 'Sotuvchi tovar uchinchi shaxs huquqlaridan xoli ekanini kafolatlaydi.'], 'Avtotransport uchun shartnoma notarial tasdiqlanishi shart (Hukumat belgilagan istisnolar bundan mustasno). Ko‘chmas mulk uchun notariat va davlat ro‘yxati tartibini tekshiring; narx va mulkni aniqlovchi ma’lumotlar (manzil, kadastr) albatta yozilsin.'],
+    hadya: ['Hadya shartnomasi', 'Hadya qiluvchi', 'Hadya oluvchi', ['Hadya qilinayotgan mol-mulk', 'Topshirish muddati'],
+      ['Hadya qiluvchi quyidagi mol-mulkni bepul mulk qilib beradi: {0}.', 'Mol-mulk {1} muddatida topshiriladi.', 'Hadya oluvchi hadyani qabul qiladi.'], 'Ko‘chmas mulk hadyasi notarial tasdiqlanadi va davlat ro‘yxatidan o‘tkaziladi; avtotransport hadyasi notarial tasdiqlanadi. Hadya qilishda qonuniy cheklovlar bor (FK 505-modda).'],
+    ayirboshlash: ['Ayirboshlash shartnomasi', 'Birinchi taraf', 'Ikkinchi taraf', ['1-taraf beradigan mulk', '2-taraf beradigan mulk', 'Qo‘shimcha to‘lov (bo‘lmasa “yo‘q”)', 'Almashish muddati'],
+      ['Birinchi taraf beradi: {0}.', 'Ikkinchi taraf beradi: {1}.', 'Qo‘shimcha to‘lov: {2}.', 'Mulklar {3} muddatida almashiladi.'], 'Avtotransport yoki ko‘chmas mulk ayirboshlansa, notarial tasdiqlash talab qilinadi.'],
+    pudrat: ['Pudrat shartnomasi', 'Buyurtmachi', 'Pudratchi', ['Ish turi va hajmi', 'Ish haqi', 'Tugatish muddati'],
+      ['Pudratchi quyidagi ishni bajaradi: {0}.', 'Ish haqi {1}, ish qabul qilingach to‘lanadi.', 'Ish {2} muddatigacha topshiriladi.', 'Aniqlangan kamchiliklarni Pudratchi o‘z hisobidan bartaraf etadi.'], 'Bu shartnoma mehnat shartnomasi o‘rnini bosmaydi. Amalda mehnat munosabati bo‘lsa, Mehnat kodeksi qo‘llanadi.'],
+    xizmat: ['Xizmat ko‘rsatish shartnomasi', 'Buyurtmachi', 'Ijrochi', ['Xizmat turi', 'Xizmat haqi', 'Xizmat muddati'],
+      ['Ijrochi quyidagi xizmatni ko‘rsatadi: {0}.', 'Xizmat haqi {1}.', 'Xizmat muddati: {2}.', 'Xizmat tugagach, taraflar dalolatnoma imzolaydi.'], 'Bu shartnoma mehnat shartnomasi o‘rnini bosmaydi. Amalda mehnat munosabati bo‘lsa, Mehnat kodeksi qo‘llanadi.'],
+    yetkazish: ['Yetkazib berish shartnomasi', 'Yetkazib beruvchi', 'Sotib oluvchi', ['Tovar nomi va miqdori', 'Umumiy summa', 'Yetkazish manzili', 'Yetkazish muddati'],
+      ['Yetkazib beruvchi quyidagi tovarni yetkazadi: {0}.', 'Umumiy summa: {1}.', 'Yetkazish manzili: {2}.', 'Yetkazish muddati: {3}. Tovar soni va sifati qabul paytida tekshiriladi.'], 'Yetkazib beruvchi tadbirkorlik faoliyati bilan shug‘ullanuvchi bo‘lishi kerak (FK 437-modda). Aks holda oldi-sotdi shartnomasidan foydalaning.'],
+    molijara: ['Mol-mulk / transport ijarasi', 'Ijaraga beruvchi', 'Ijaraga oluvchi', ['Mol-mulk tavsifi', 'Ijara haqi va to‘lov tartibi', 'Ijara muddati'],
+      ['Ijaraga beruvchi vaqtincha foydalanishga beradi: {0}.', 'Ijara haqi: {1}.', 'Muddat: {2}.', 'Ijaraga oluvchi mulkni asraydi va olgan holatida (tabiiy eskirishni hisobga olib) qaytaradi.'], 'Avtotransport ijarasi notarial tasdiqlanadi; ko‘chmas mulk ijarasi davlat ro‘yxatidan o‘tkaziladi.'],
+    ssuda: ['Tekin foydalanish shartnomasi', 'Mulk beruvchi', 'Foydalanuvchi', ['Mol-mulk tavsifi', 'Foydalanish muddati'],
+      ['Mulk beruvchi bepul vaqtincha foydalanishga beradi: {0}.', 'Muddat: {1}.', 'Foydalanuvchi mulkni saqlash xarajatlarini ko‘taradi va uni qaytaradi.'], 'Avtotransport yoki ko‘chmas mulkdan tekin foydalanish shartnomasi notarial tasdiqlanadi.'],
+    saqlash: ['Omonat saqlash shartnomasi', 'Yuk topshiruvchi', 'Saqlovchi', ['Saqlanadigan mol-mulk', 'Saqlash haqi', 'Saqlash muddati'],
+      ['Saqlovchi quyidagi mulkni saqlashga qabul qiladi: {0}.', 'Saqlash haqi: {1}.', 'Muddat: {2}.', 'Saqlovchi mulkni but holda qaytaradi.'], ''],
+    nda: ['Maxfiylik shartnomasi (NDA)', 'Ma’lumot beruvchi', 'Ma’lumot oluvchi', ['Maxfiy ma’lumot tavsifi', 'Maxfiylik muddati'],
+      ['Maxfiy ma’lumot: {0}.', 'Ma’lumot oluvchi uni yozma rozilikisiz oshkor qilmaydi va boshqa maqsadda ishlatmaydi.', 'Majburiyat muddati: {1}.'], '']
+  };
+  const sel = document.getElementById('docType');
+  Object.keys(T).forEach(k => sel.add(new Option(T[k][0], k), sel.querySelector('[value="ariza"]')));
+  const oldRender = window.renderFields, oldGenerate = window.generateDoc;
+  const val = id => document.getElementById(id).value.trim() || '________________';
+  const field = (id, label) => '<div class="form-group"><label>' + label + ':</label><input id="' + id + '"></div>';
+  window.renderFields = function () {
+    const t = T[sel.value];
+    if (!t) return oldRender();
+    document.getElementById('resultCard').classList.add('hidden');
+    document.getElementById('dynamicFields').innerHTML =
+      field('city', 'Shahar / Tuman') + field('a', t[1] + ' (F.I.Sh. yoki tashkilot)') + field('b', t[2] + ' (F.I.Sh. yoki tashkilot)') +
+      t[3].map((l, i) => field('f' + i, l)).join('') +
+      (t[5] ? '<p style="font-size:12px;color:#b45309;margin-bottom:12px">⚠️ ' + t[5] + '</p>' : '');
+  };
+  window.generateDoc = function () {
+    const t = T[sel.value];
+    if (!t) return oldGenerate();
+    const a = val('a'), b = val('b');
+    const clauses = t[4].map(c => c.replace(/\{(\d)\}/g, (m, i) => val('f' + i))).concat([
+      'Majburiyatlarni bajarmagan taraf O‘zbekiston Respublikasi qonunchiligiga muvofiq javob beradi.',
+      'Yengib bo‘lmas kuch (fors-major) holatida taraflar bir-birini darhol xabardor qiladi.',
+      'Nizolar muzokara orqali, kelishilmasa sud tartibida hal etiladi.',
+      'Shartnoma imzolangan kundan kuchga kiradi va teng kuchli ikki nusxada tuziladi.']);
+    const sign = (role, name) => role + ': ' + name + '\nPasport/STIR: ______________\nManzil: ______________\nImzo: ______________';
+    document.getElementById('docResult').textContent =
+      t[0].toUpperCase() + '\n\n' + val('city') + '        ' + new Date().toLocaleDateString('ru-RU') + '\n\n' +
+      a + ' (“' + t[1] + '”) va ' + b + ' (“' + t[2] + '”) quyidagilar haqida kelishdilar:\n\n' +
+      clauses.map((c, i) => (i + 1) + '. ' + c).join('\n') + '\n\n' + sign(t[1], a) + '\n\n' + sign(t[2], b);
+    const card = document.getElementById('resultCard');
+    card.classList.remove('hidden');
+    card.scrollIntoView({ behavior: 'smooth' });
+  };
+})();
 </script>
 </body>
 </html>
