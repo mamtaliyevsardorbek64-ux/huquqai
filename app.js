@@ -17,7 +17,7 @@ function pick(type){sel.value=type;window.renderFields();open('form');}
 function row(text,fn){const b=el('button','app-row',text);b.onclick=fn;return b;}
 function fill(){const q=search.value.toLowerCase();list.replaceChildren(...[...sel.options].filter(o=>o.text.toLowerCase().includes(q)).map(o=>row(o.text,()=>pick(o.value))));}
 search.oninput=fill;
-function draw(){const t=L[lang];document.documentElement.lang=lang;$('appSub').textContent=t.sub;search.placeholder=t.search;saveBtn.textContent=t.save;
+function draw(){const t=L[lang];document.documentElement.lang=lang;$('appSub').textContent=t.sub;const pl=document.querySelector('a[href="/privacy.html"]');if(pl)pl.textContent={uz:'Maxfiylik siyosati',ru:'Политика конфиденциальности',en:'Privacy Policy'}[lang];search.placeholder=t.search;saveBtn.textContent=t.save;
  $('langs').replaceChildren(...['uz','ru','en'].map(k=>{const b=el('button',k===lang?'on':'',k.toUpperCase());b.onclick=()=>{lang=k;put('hq_lang',k);draw();};return b;}));
  const grid=el('div','app-grid');['qarz','ijara','oldisotdi','ariza'].forEach((k,i)=>{const b=el('button','app-card',t.c[i]);b.onclick=()=>pick(k);grid.append(b);});
  home.replaceChildren(grid,row(t.all,()=>open('docs')),row(t.ai,()=>open('ai')),el('p','app-note',t.note));
