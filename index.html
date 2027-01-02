@@ -121,9 +121,9 @@
             container.innerHTML = `
                 <div class="form-group"><label>Shahar / Tuman:</label><input id="city" placeholder="Masalan: Farg‘ona shahri" value="Toshkent shahri"></div>
                 <div class="form-group"><label>Qarz beruvchining F.I.Sh.:</label><input id="lender" placeholder="Aliyev Vali Aliyevich"></div>
-                <div class="form-group"><label>Qarz beruvchining pasport/ID va manzili:</label><input id="lenderId" placeholder=""></div>
+                <div class="form-group"><label>Qarz beruvchining pasport/ID, manzili va telefoni:</label><input id="lenderId" placeholder=""></div>
                 <div class="form-group"><label>Qarz oluvchining F.I.Sh.:</label><input id="borrower" placeholder="Karimov Sardor Karimovich"></div>
-                <div class="form-group"><label>Qarz oluvchining pasport/ID va manzili:</label><input id="borrowerId" placeholder=""></div>
+                <div class="form-group"><label>Qarz oluvchining pasport/ID, manzili va telefoni:</label><input id="borrowerId" placeholder=""></div>
                 <div class="form-group"><label>Qarz summasi:</label><input id="amount" placeholder="Masalan: 5 000 000 so‘m"></div>
                 <div class="form-group"><label>Qaytarish muddati:</label><input id="dueDate" type="date"></div>
                 <div class="form-group"><label>Foiz sharti:</label><input id="interest" value="Qarz foizsiz beriladi"></div>
@@ -136,10 +136,19 @@
                 <div class="form-group"><label>Shahar / Tuman:</label><input id="city" placeholder="Masalan: Toshkent shahri" value="Toshkent shahri"></div>
                 <div class="form-group"><label>Ijaraga beruvchi (Uy egasi):</label><input id="landlord" placeholder="F.I.Sh."></div>
                 <div class="form-group"><label>Ijaraga oluvchi:</label><input id="tenant" placeholder="F.I.Sh."></div>
+                <div class="form-group"><label>Uy egasining pasport/ID, manzili, telefoni:</label><input id="landlordId" placeholder=""></div>
+                <div class="form-group"><label>Ijarachining pasport/ID, manzili, telefoni:</label><input id="tenantId" placeholder=""></div>
+                <div class="form-group"><label>Egalik hujjati va kadastr raqami:</label><input id="ownDoc" placeholder=""></div>
+                <div class="form-group"><label>Xonalar soni va maydoni:</label><input id="area" placeholder=""></div>
+                
                 <div class="form-group"><label>Xonadon manzili:</label><input id="address" placeholder="Ko‘cha, uy, xonadon raqami"></div>
                 <div class="form-group"><label>Oylik ijara haqi:</label><input id="rent" placeholder="Masalan: 3 000 000 so‘m"></div>
                 <div class="form-group"><label>Ijara muddati (5 yildan oshmasin):</label><input id="term" placeholder="Masalan: 1 yil"></div>
                 <div class="form-group"><label>Birga doimiy yashovchilar:</label><input id="residents" placeholder="F.I.Sh. yoki “yo‘q”"></div>
+                <div class="form-group"><label>To‘lov kuni va usuli:</label><input id="payday" placeholder="Har oyning 5-sanasigacha, kartaga"></div>
+                <div class="form-group"><label>Kommunal to‘lovlar:</label><input id="utilities" placeholder="Ijarachi to‘laydi"></div>
+                <div class="form-group"><label>Garov puli (bo‘lmasa “yo‘q”):</label><input id="deposit" placeholder="yo‘q"></div>
+                
             `;
         } else {
             container.innerHTML = `
@@ -185,6 +194,8 @@
                 ['TOMONLARNING JAVOBGARLIGI', [
                     `Qarz vaqtida qaytarilmasa, Qarz oluvchi to‘lov muddatidan pul qaytarilgan kungacha Qarz beruvchi yashaydigan joyda qarz bajarilgan kunda amalda bo‘lgan bank foizining hisob stavkasi miqdorida foiz to‘laydi (FK 327 va 736-moddalar).`,
                     `Qarzni bo‘lib qaytarish kelishilgan bo‘lib, navbatdagi qism muddati buzilsa, Qarz beruvchi qolgan barcha summani tegishli foizlari bilan muddatidan oldin talab qilishga haqli (FK 736-modda).`]],
+                ['YENGIB BO‘LMAS KUCH (FORS-MAJOR)', [
+                    `Yengib bo‘lmas kuch holatlari yuz berganda taraf ikkinchi tarafni darhol yozma xabardor qiladi. Javobgarlik masalasi qonunchilikda belgilangan tartibda hal etiladi.`]],
                 ['NIZOLARNI HAL ETISH', [
                     `Nizolar muzokara yo‘li bilan hal etiladi. Kelishuvga erishilmasa, nizo qonunchilikda belgilangan tartibda sudda ko‘riladi.`]],
                 ['YAKUNIY QOIDALAR', [
@@ -194,15 +205,47 @@
             ];
             text = `QARZ SHARTNOMASI\n\n${city}        ${today}\n\nFuqaro ${lender} (keyingi o‘rinlarda “Qarz beruvchi”) bir tomondan va fuqaro ${borrower} (keyingi o‘rinlarda “Qarz oluvchi”) ikkinchi tomondan ushbu shartnomani quyidagilar haqida tuzdilar:\n\n` +
                 sections.map(([t, c], i) => `${i + 1}. ${t}\n` + c.map((x, j) => `${i + 1}.${j + 1}. ${x}`).join('\n')).join('\n\n') +
-                `\n\n8. TOMONLARNING REKVIZITLARI VA IMZOLARI\n\nQarz beruvchi: ${lender}\nPasport/ID, manzil: ${v('lenderId')}\nImzo: ______________\n\nQarz oluvchi: ${borrower}\nPasport/ID, manzil: ${v('borrowerId')}\nPulni oldim. Imzo: ______________`;
+                `\n\n9. TOMONLARNING REKVIZITLARI VA IMZOLARI\n\nQarz beruvchi: ${lender}\nPasport/ID, manzil, telefon: ${v('lenderId')}\nImzo: ______________\n\nQarz oluvchi: ${borrower}\nPasport/ID, manzil, telefon: ${v('borrowerId')}\nPulni oldim. Imzo: ______________`;
         } else if (type === 'ijara') {
-            const city = document.getElementById('city').value || '________';
-            const landlord = document.getElementById('landlord').value || '________________________';
-            const tenant = document.getElementById('tenant').value || '________________________';
-            const address = document.getElementById('address').value || '________________________';
-            const rent = document.getElementById('rent').value || '___________';
-
-            text = `UY-JOY IJARA SHARTNOMASI\n\n${city}                                                                 "${today}"\n\nBir tomondan uy egasi ${landlord} (keyingi o‘rinlarda "Ijaraga beruvchi") va ikkinchi tomondan ${tenant} (keyingi o‘rinlarda "Ijaraga oluvchi") quyidagi shartnoma asosida kelishdilar:\n\n1. Ijaraga beruvchi o‘ziga tegishli bo‘lgan, ${address} manzilida joylashgan turar-joyni vaqtincha yashash uchun Ijaraga oluvchiga topshiradi.\n2. Oylik ijara haqi ${rent} etib belgilanadi va har oyning 5-sanasiga qadar to‘lanadi.\n3. Ijaraga oluvchi turar-joyni ozoda saqlash va kommunal to‘lovlarni o‘z vaqtida to‘lash majburiyatini oladi.\n4. Ijara muddati: ${document.getElementById('term').value || '________________'}.\n5. Ijaraga oluvchi bilan birga doimiy yashovchilar: ${document.getElementById('residents').value || '________________'}.\n6. Shartnoma davlat soliq xizmati organlarida hisobga qo‘yiladi.\n\nIjaraga beruvchi: ${landlord}  _______________ (imzo)\n\nIjaraga oluvchi: ${tenant}  _______________ (imzo)`;
+            const v = id => document.getElementById(id).value.trim() || '________________';
+            const city = v('city'), owner = v('landlord'), tenant = v('tenant');
+            const term = document.getElementById('term').value.trim();
+            const util = document.getElementById('utilities').value.trim() || 'Ijaraga oluvchi mustaqil to‘laydi (FK 607-modda)';
+            const sections = [
+                ['SHARTNOMA PREDMETI', [
+                    `Ijaraga beruvchi quyidagi uy-joyni vaqtincha yashash uchun ijaraga beradi, Ijaraga oluvchi uni qabul qilib, ijara haqini to‘laydi. Manzil: ${v('address')}. Xonalar soni va maydoni: ${v('area')}.`,
+                    `Uy-joyga egalik hujjati va kadastr raqami: ${v('ownDoc')}.`,
+                    `Uy-joy va undagi jihozlar topshirish-qabul qilish dalolatnomasi bilan topshiriladi va qaytariladi.`,
+                    `Ijaraga oluvchi bilan birga doimiy yashaydigan fuqarolar: ${v('residents')} (FK 606-modda).`]],
+                ['SHARTNOMA MUDDATI', [
+                    term ? `Shartnoma muddati: ${term}. Muddat besh yildan oshmaydi (FK 612-modda).` : `Muddat ko‘rsatilmagani uchun shartnoma besh yilga tuzilgan hisoblanadi (FK 612-modda).`]],
+                ['IJARA HAQI VA HISOB-KITOB TARTIBI', [
+                    `Oylik ijara haqi: ${v('rent')}. To‘lov kuni va usuli: ${v('payday')}. To‘lov tilxat yoki bank hujjati bilan tasdiqlanadi.`,
+                    `Ijara haqini bir tomonlama o‘zgartirishga yo‘l qo‘yilmaydi, qonunda yoki shartnomada nazarda tutilgan hollar bundan mustasno (FK 611-modda).`,
+                    `Kommunal to‘lovlar: ${util}.`,
+                    `Garov puli: ${v('deposit')}. Garov puli to‘langan bo‘lsa, shartnoma tugaganda qarzdorlik va tasdiqlangan zarar chegirilib qaytariladi.`]],
+                ['TOMONLARNING HUQUQ VA MAJBURIYATLARI', [
+                    `Ijaraga beruvchi uy-joyni yashashga yaroqli holda topshiradi. Shartnomada boshqacha belgilanmagan bo‘lsa, kapital ta’mirlash uning zimmasida (FK 610-modda).`,
+                    `Ijaraga oluvchi uy-joydan vazifasiga ko‘ra foydalanadi, uni asraydi, haqni o‘z vaqtida to‘laydi; joriy ta’mirlash uning zimmasida, agar boshqacha kelishilmagan bo‘lsa (FK 607, 610-moddalar).`,
+                    `Ijaraga beruvchining roziligisiz uy-joyni qayta qurish va ikkilamchi ijaraga berish mumkin emas (FK 607, 613-moddalar).`,
+                    `Vaqtincha yashovchilarga qonunda belgilangan tartibda, ijaraga beruvchini oldindan xabardor qilib ruxsat beriladi (FK 609-modda).`]],
+                ['SHARTNOMANI BEKOR QILISH', [
+                    `Shartnoma taraflarning kelishuvi bilan bekor qilinishi mumkin.`,
+                    `Ijaraga oluvchi birga yashovchilarning roziligi bilan, ijaraga beruvchini uch oy avval yozma ogohlantirib, shartnomani istalgan vaqtda bekor qilishga haqli (FK 615-modda).`,
+                    `Haq to‘lanmaganda, uy-joyga putur yetkazilganda va qonunda nazarda tutilgan boshqa hollarda ijaraga beruvchi shartnomani sud tartibida bekor qilishni talab qilishi mumkin (FK 615-modda).`]],
+                ['JAVOBGARLIK', [
+                    `Taraflar majburiyatlarini bajarmaganlik uchun qonunchilikka muvofiq javob beradi. Yetkazilgan zarar qoplanadi.`]],
+                ['YENGIB BO‘LMAS KUCH (FORS-MAJOR)', [
+                    `Yengib bo‘lmas kuch holatlari yuz berganda taraf ikkinchi tarafni darhol yozma xabardor qiladi.`]],
+                ['NIZOLARNI HAL ETISH', [
+                    `Nizolar muzokara yo‘li bilan, kelishilmasa sud tartibida hal etiladi. Uy-joydan ko‘chirish sud qarori asosida amalga oshiriladi (FK 616-modda).`]],
+                ['YAKUNIY QOIDALAR', [
+                    `Shartnoma yozma shaklda tuzildi va davlat soliq organlarida hisobga qo‘yiladi (FK 603-modda).`,
+                    `O‘zgartirishlar yozma ravishda, ikkala taraf imzosi bilan kiritiladi. Shartnoma teng kuchli nusxalarda tuzildi.`]]
+            ];
+            text = `UY-JOYNI IJARAGA BERISH SHARTNOMASI\n\n${city}        ${today}\n\nFuqaro ${owner} (keyingi o‘rinlarda “Ijaraga beruvchi”) bir tomondan va fuqaro ${tenant} (keyingi o‘rinlarda “Ijaraga oluvchi”) ikkinchi tomondan ushbu shartnomani quyidagilar haqida tuzdilar:\n\n` +
+                sections.map(([t, c], i) => `${i + 1}. ${t}\n` + c.map((x, j) => `${i + 1}.${j + 1}. ${x}`).join('\n')).join('\n\n') +
+                `\n\n10. TOMONLARNING REKVIZITLARI VA IMZOLARI\n\nIjaraga beruvchi: ${owner}\nPasport/ID, manzil, telefon: ${v('landlordId')}\nImzo: ______________\n\nIjaraga oluvchi: ${tenant}\nPasport/ID, manzil, telefon: ${v('tenantId')}\nImzo: ______________`;
         } else {
             const toOrg = document.getElementById('toOrg').value || '________________________';
             const applicant = document.getElementById('applicant').value || '________________________';
