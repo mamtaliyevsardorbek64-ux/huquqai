@@ -47,6 +47,7 @@
         }
     </style>
 <link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#14213d"><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/app.css">
+<style>#docResult{font-family:"Times New Roman",serif;font-size:14pt;line-height:1.5}</style>
 </head>
 <body>
 
@@ -164,22 +165,36 @@
 
             const v = id => document.getElementById(id).value.trim() || '________________';
             const term = document.getElementById('dueDate').value
-                ? `Qarz oluvchi qarzni ${dueDate} sanasigacha to‘liq qaytaradi.`
-                : `Qaytarish muddati belgilanmagan: Qarz oluvchi qarzni Qarz beruvchi talab qilgan kundan boshlab o‘ttiz kun ichida qaytaradi (FK 735-modda).`;
-            const clauses = [
-                `Qarz beruvchi Qarz oluvchiga ${amount} (so‘z bilan: ${v('words')}) miqdoridagi pulni mulk qilib beradi, Qarz oluvchi shu summani qaytarish majburiyatini oladi. Shartnoma pul topshirilgan paytdan tuzilgan hisoblanadi (FK 732-modda).`,
-                `Pulni topshirish usuli va sanasi: ${v('method')}. Pul olingani quyida Qarz oluvchining imzosi yoki bank hujjati bilan tasdiqlanadi.`,
-                term,
-                `Foiz sharti: ${v('interest')}. Foiz belgilangan bo‘lsa va to‘lash tartibi alohida yozilmagan bo‘lsa, u asosiy qarz bilan birga to‘lanadi (FK 734-modda).`,
-                `Foizsiz qarz muddatidan oldin qaytarilishi mumkin. Foizli qarz shu shartnomaga yoki Qarz beruvchining roziligiga ko‘ra muddatidan oldin qaytariladi (FK 735-modda).`,
-                `Qarz vaqtida qaytarilmasa, Qarz oluvchi FK 736-moddasiga muvofiq FK 327-moddasining birinchi va ikkinchi qismlarida nazarda tutilgan miqdorda foiz to‘laydi.`,
-                `Qarz qaytarilgani Qarz beruvchining tilxati yoki bank hujjati bilan tasdiqlanadi.`,
-                `Nizolar muzokara yo‘li bilan, kelishilmasa sud tartibida hal etiladi.`,
-                `Shartnoma teng kuchli ikki nusxada tuzildi, har bir tarafga bittadan.`
+                ? `Qarz oluvchi qarz summasini ${dueDate} sanasigacha to‘liq qaytaradi.`
+                : `Qaytarish muddati belgilanmagan: Qarz oluvchi qarz summasini Qarz beruvchi talab qilgan kundan boshlab o‘ttiz kun ichida qaytaradi (FK 735-modda).`;
+            const sections = [
+                ['SHARTNOMA PREDMETI', [
+                    `Qarz beruvchi Qarz oluvchiga ${amount} (so‘z bilan: ${v('words')}) miqdoridagi pul mablag‘ini mulk qilib beradi, Qarz oluvchi esa shu summani qaytarish majburiyatini oladi (FK 732-modda).`,
+                    `Qarz so‘mda beriladi va qaytariladi. Summa chet el valyutasiga ekvivalent sifatida belgilansa, to‘lov to‘lov kunidagi rasmiy kurs bo‘yicha so‘mda amalga oshiriladi, agar taraflar boshqa kurs yoki sanani kelishmagan bo‘lsa (FK 245-modda).`]],
+                ['QARZNI TOPSHIRISH VA QAYTARISH TARTIBI', [
+                    `Pulni topshirish usuli va sanasi: ${v('method')}. Pul olingani Qarz oluvchining imzosi yoki bank hujjati bilan tasdiqlanadi.`,
+                    term,
+                    `Foizsiz qarz muddatidan oldin qaytarilishi mumkin. Foiz evaziga berilgan qarz shartnomada nazarda tutilgan hollarda yoki Qarz beruvchining roziligi bilan muddatidan oldin qaytariladi (FK 735-modda).`,
+                    `Qarz qaytarilgani Qarz beruvchining tilxati yoki bank hujjati bilan tasdiqlanadi.`]],
+                ['FOIZLAR', [
+                    `Foiz sharti: ${v('interest')}.`,
+                    `Foiz belgilangan bo‘lib, uni to‘lash tartibi va muddati alohida ko‘rsatilmagan bo‘lsa, foiz asosiy qarz bilan birga to‘lanadi (FK 734-modda).`]],
+                ['TOMONLARNING HUQUQ VA MAJBURIYATLARI', [
+                    `Qarz beruvchi qarz summasi va belgilangan foizlarni o‘z muddatida olishga haqli hamda qaytarilgan summa uchun tilxat berishi shart.`,
+                    `Qarz oluvchi pulni amalda olmaganligini yoki kam olganligini isbotlab, shartnoma yuzasidan da’volashishga haqli (FK 737-modda).`]],
+                ['TOMONLARNING JAVOBGARLIGI', [
+                    `Qarz vaqtida qaytarilmasa, Qarz oluvchi to‘lov muddatidan pul qaytarilgan kungacha Qarz beruvchi yashaydigan joyda qarz bajarilgan kunda amalda bo‘lgan bank foizining hisob stavkasi miqdorida foiz to‘laydi (FK 327 va 736-moddalar).`,
+                    `Qarzni bo‘lib qaytarish kelishilgan bo‘lib, navbatdagi qism muddati buzilsa, Qarz beruvchi qolgan barcha summani tegishli foizlari bilan muddatidan oldin talab qilishga haqli (FK 736-modda).`]],
+                ['NIZOLARNI HAL ETISH', [
+                    `Nizolar muzokara yo‘li bilan hal etiladi. Kelishuvga erishilmasa, nizo qonunchilikda belgilangan tartibda sudda ko‘riladi.`]],
+                ['YAKUNIY QOIDALAR', [
+                    `Shartnoma pul topshirilgan paytdan boshlab tuzilgan hisoblanadi va majburiyatlar to‘liq bajarilguncha amal qiladi.`,
+                    `Shartnomaga o‘zgartirish va qo‘shimchalar yozma ravishda, ikkala tomon imzosi bilan kiritiladi.`,
+                    `Shartnoma bir xil yuridik kuchga ega bo‘lgan ikki nusxada tuzildi, har bir tomonga bittadan.`]]
             ];
-            text = `QARZ SHARTNOMASI\n\n${city}        ${today}\n\n${lender} (Qarz beruvchi) va ${borrower} (Qarz oluvchi) quyidagilar haqida shartnoma tuzdilar:\n\n` +
-                clauses.map((c, i) => `${i + 1}. ${c}`).join('\n') +
-                `\n\nQarz beruvchi: ${lender}\nPasport/ID, manzil: ${v('lenderId')}\nImzo: ______________\n\nQarz oluvchi: ${borrower}\nPasport/ID, manzil: ${v('borrowerId')}\nPulni oldim. Imzo: ______________`;
+            text = `QARZ SHARTNOMASI\n\n${city}        ${today}\n\nFuqaro ${lender} (keyingi o‘rinlarda “Qarz beruvchi”) bir tomondan va fuqaro ${borrower} (keyingi o‘rinlarda “Qarz oluvchi”) ikkinchi tomondan ushbu shartnomani quyidagilar haqida tuzdilar:\n\n` +
+                sections.map(([t, c], i) => `${i + 1}. ${t}\n` + c.map((x, j) => `${i + 1}.${j + 1}. ${x}`).join('\n')).join('\n\n') +
+                `\n\n8. TOMONLARNING REKVIZITLARI VA IMZOLARI\n\nQarz beruvchi: ${lender}\nPasport/ID, manzil: ${v('lenderId')}\nImzo: ______________\n\nQarz oluvchi: ${borrower}\nPasport/ID, manzil: ${v('borrowerId')}\nPulni oldim. Imzo: ______________`;
         } else if (type === 'ijara') {
             const city = document.getElementById('city').value || '________';
             const landlord = document.getElementById('landlord').value || '________________________';
@@ -209,8 +224,15 @@
     }
 
     function downloadWord() {
-        const text = escapeHtml(document.getElementById('docResult').textContent);
-        const html = '<html><head><meta charset="utf-8"><meta name="google" content="notranslate"></head><body><div style="white-space:pre-wrap;font-family:Times New Roman;font-size:14pt">' + text.replace(/\n/g, '<br>') + '</div></body></html>';
+        const lines = document.getElementById('docResult').textContent.split('\n');
+        const body = lines.map((l, i) => {
+            const t = escapeHtml(l);
+            if (!l.trim()) return '<p>&nbsp;</p>';
+            if (i === 0 || /^\d+\. [^a-z]+$/.test(l)) return '<p style="text-align:center"><b>' + t + '</b></p>';
+            if (/^([^.]{0,40}:|Imzo|Pulni oldim)/.test(l)) return '<p>' + t + '</p>';
+            return '<p style="text-align:justify;text-indent:1.25cm">' + t + '</p>';
+        }).join('');
+        const html = '<html><head><meta charset="utf-8"><style>@page Section1{size:21cm 29.7cm;margin:2cm 1.5cm 2cm 3cm}div.Section1{page:Section1}p{margin:0;font-family:"Times New Roman";font-size:14pt;line-height:150%}</style></head><body><div class="Section1">' + body + '</div></body></html>';
         const a = document.createElement('a');
         a.href = URL.createObjectURL(new Blob(['\ufeff', html], { type: 'application/msword' }));
         a.download = 'HuquqAI-' + document.getElementById('docType').value + '.doc';
